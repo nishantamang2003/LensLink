@@ -1,0 +1,399 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="ClientSite.master.cs" Inherits="LensLink_2.Client.ClientSite" %>
+
+<!DOCTYPE html>
+
+<html>
+<head runat="server">
+    <title>LensLink - Client Portal</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 250px;
+            background: linear-gradient(180deg, #343a40 0%, #2c3136 100%);
+            color: white;
+            z-index: 1000;
+            overflow-y: auto;
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .sidebar-brand:hover {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+        
+        .sidebar-nav .nav-item {
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-nav .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #ffffff;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .sidebar-nav .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left-color: #007bff;
+            color: #007bff;
+        }
+        
+        .sidebar-nav .nav-link.active {
+            background-color: rgba(0, 123, 255, 0.2);
+            border-left-color: #007bff;
+            color: #007bff;
+        }
+        
+        .sidebar-nav .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+        
+        /* User Profile Section in Sidebar */
+        .sidebar-user {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-user .dropdown {
+            width: 100%;
+        }
+        
+        .sidebar-user .dropdown-toggle {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+        
+        .sidebar-user .dropdown-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-user .dropdown-toggle:focus {
+            outline: none;
+            box-shadow: none;
+        }
+        
+        .sidebar-user .dropdown-toggle::after {
+            content: none;
+        }
+        
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 12px;
+            font-size: 0.9rem;
+        }
+        
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin-left: 10px;
+        }
+        
+        /* Main Content Area */
+        .main-wrapper {
+            margin-left: 250px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 30px;
+        }
+        
+        .footer {
+            background-color: #343a40;
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: auto;
+        }
+        
+        /* Message Badge */
+        .message-badge {
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            margin-left: auto;
+            margin-right: 10px;
+        }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-wrapper {
+                margin-left: 0;
+            }
+            
+            .mobile-header {
+                display: block;
+                background-color: #343a40;
+                color: white;
+                padding: 15px 20px;
+                position: sticky;
+                top: 0;
+                z-index: 999;
+            }
+            
+            .mobile-toggle {
+                background: none;
+                border: none;
+                color: white;
+                font-size: 1.2rem;
+                cursor: pointer;
+            }
+        }
+        
+        .mobile-header {
+            display: none;
+        }
+        
+        /* Overlay for mobile */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar-overlay.show {
+                display: block;
+            }
+        }
+    </style>
+    
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <!-- Mobile Header (visible only on mobile) -->
+        <div class="mobile-header d-md-none">
+            <button class="mobile-toggle" type="button" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <span class="ms-3">LensLink - Client Portal</span>
+        </div>
+        
+        <!-- Sidebar Overlay for Mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        
+        <!-- Vertical Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <!-- Sidebar Header -->
+            <div class="sidebar-header">
+                <a href="~/Client/ClientProfile.aspx" runat="server" class="sidebar-brand">
+                    <i class="fas fa-camera"></i> LensLink
+                </a>
+            </div>
+            
+            <!-- Navigation Links -->
+            <ul class="sidebar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Client/ClientProfile.aspx" runat="server">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Client/FindPhotographers.aspx" runat="server">
+                        <i class="fas fa-search"></i>
+                        <span>Find Photographers</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Client/PostJobs.aspx" runat="server">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Post Jobs</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Client/ViewJobs.aspx" runat="server">
+                        <i class="fas fa-briefcase"></i>
+                        <span>View Jobs</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Client/MyBookings.aspx" runat="server">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>My Bookings</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Client/Messages.aspx" runat="server">
+                        <i class="fas fa-envelope"></i>
+                        <span>Messages</span>
+                        <asp:Label ID="lblMessageCount" runat="server" CssClass="message-badge" Visible="false"></asp:Label>
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- User Profile Section -->
+            <div class="sidebar-user">
+                <div class="dropdown">
+                    <button class="dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="user-avatar">
+                            <asp:Label ID="lblUserInitials" runat="server" Text="U"></asp:Label>
+                        </div>
+                        <div class="user-info">
+                            <div style="font-weight: 500;">
+                                <asp:Label ID="lblUserName" runat="server" Text="User"></asp:Label>
+                            </div>
+                            <div style="font-size: 0.85rem; opacity: 0.7;">Client</div>
+                        </div>
+                        <i class="fas fa-chevron-up ms-auto"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" href="../Client/ClientProfile.aspx">
+                                <i class="fas fa-user"></i> My Profile
+                            </a>
+                        </li>
+                      
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <asp:LinkButton ID="btnLogout" runat="server" CssClass="dropdown-item" OnClick="btnLogout_Click">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </asp:LinkButton>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper">
+            <!-- Main Content -->
+            <div class="main-content">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                </asp:ContentPlaceHolder>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="container">
+                    <p>&copy; <%= DateTime.Now.Year %> LensLink. All rights reserved. | Connecting Clients with Professional Photographers</p>
+                </div>
+            </footer>
+        </div>
+    </form>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+
+        // Initialize dropdown and handle events
+        document.addEventListener('DOMContentLoaded', function () {
+            const overlay = document.getElementById('sidebarOverlay');
+            if (overlay) {
+                overlay.addEventListener('click', function () {
+                    toggleSidebar();
+                });
+            }
+
+            // Add active class to current page link
+            const currentLocation = window.location.pathname;
+            const navLinks = document.querySelectorAll('.sidebar-nav .nav-link');
+
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') && currentLocation.includes(link.getAttribute('href'))) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 768) {
+                document.getElementById('sidebar').classList.remove('show');
+                document.getElementById('sidebarOverlay').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

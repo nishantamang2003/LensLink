@@ -1,0 +1,415 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="site.master.cs" Inherits="LensLink_2.site" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LensLink</title>
+    <style>
+        /* ===== Global Reset ===== */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { 
+            text-decoration: none; 
+            transition: all 0.3s ease; 
+        }
+
+        /* ===== HEADER / NAVBAR ===== */
+        .navbar {
+            background: #0d0d0d;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 3rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            height: 70px;
+            box-sizing: border-box;
+            /* Prevent any external styles from affecting the navbar */
+            min-width: 100%;
+            flex-shrink: 0;
+        }
+
+        .navbar .logo { 
+            font-size: 1.6rem; 
+            font-weight: bold; 
+            color: #fff; 
+            line-height: 1;
+            /* Prevent text size changes */
+            flex-shrink: 0;
+        }
+
+        .nav-center ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            margin: 0;
+            padding: 0;
+            /* Prevent flex items from shrinking */
+            flex-shrink: 0;
+        }
+
+        .nav-center li {
+            /* Prevent list items from being affected by external styles */
+            display: block;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-center a {
+            color: #fff;
+            font-weight: 500;
+            font-size: 1rem;
+            padding-bottom: 3px;
+            /* Ensure consistent text rendering */
+            display: block;
+            line-height: 1.2;
+        }
+        
+        .nav-center a:hover { 
+            color: #ff9800; 
+        }
+        
+        .nav-center a.active {
+            border-bottom: 2px solid #ff9800;
+            color: #ff9800;
+            font-weight: 600;
+        }
+
+        .nav-right { 
+            display: flex; 
+            align-items: center; 
+            gap: 1rem; 
+            /* Prevent shrinking */
+            flex-shrink: 0;
+        }
+        
+        .login-btn {
+            background: #ff9800;
+            color: #fff;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 500;
+            display: inline-block;
+            /* Ensure consistent button size */
+            line-height: 1.2;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+        
+        .login-btn:hover { 
+            background: #e68900; 
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            min-height: calc(100vh - 140px);
+            width: 100%;
+            display: block;
+            position: relative;
+            /* Isolate content from affecting header */
+            overflow: visible;
+        }
+
+        /* Reset any potential content styles that could affect layout */
+        .main-content > * {
+            box-sizing: border-box;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: #0d0d0d;
+            color: #ccc;
+            padding: 1.5rem 2rem;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+            box-sizing: border-box;
+            /* Prevent footer from affecting layout */
+            flex-shrink: 0;
+            width: 100%;
+        }
+
+        .footer-logo {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #fff;
+            /* Prevent text size changes */
+            line-height: 1;
+        }
+
+        .footer-links a {
+            margin-left: 2rem;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 500;
+            /* Ensure consistent text rendering */
+            line-height: 1.2;
+        }
+        
+        .footer-links a:hover { 
+            color: #ff9800; 
+        }
+
+        /* ===== MODAL (Shared) ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0; 
+            top: 0;
+            width: 100%; 
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+        }
+        
+        .modal-content {
+            background: #fff;
+            margin: 8% auto;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 600px;
+            position: relative;
+        }
+        
+        .modal-content h2 { 
+            margin-bottom: 1rem; 
+        }
+        
+        .close {
+            position: absolute;
+            top: 10px; 
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: #333;
+        }
+
+        /* ===== FAQ Styling ===== */
+        .faq-container { 
+            margin-top: 1rem; 
+        }
+        
+        .faq-item { 
+            border-bottom: 1px solid #ddd; 
+            padding: 0.5rem 0; 
+        }
+        
+        .faq-question {
+            background: none; 
+            border: none;
+            font-size: 1.05rem; 
+            font-weight: 600;
+            width: 100%; 
+            text-align: left;
+            padding: 0.6rem 0; 
+            cursor: pointer;
+            transition: color 0.3s;
+            font-family: inherit;
+        }
+        
+        .faq-question:hover { 
+            color: #ff9800; 
+        }
+        
+        .faq-answer {
+            display: none;
+            padding: 0.5rem 0;
+            color: #555;
+            font-size: 0.95rem;
+        }
+        
+        .faq-item.active .faq-answer { 
+            display: block; 
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+                height: auto;
+                min-height: 70px;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            .nav-center {
+                order: 3;
+                width: 100%;
+                margin-top: 1rem;
+            }
+            
+            .nav-center ul {
+                gap: 1rem;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .footer { 
+                flex-direction: column; 
+                text-align: center; 
+                gap: 1rem; 
+                height: auto;
+                padding: 1.5rem 1rem;
+            }
+            
+            .footer-links a { 
+                margin: 0 0.5rem; 
+                display: inline-block;
+            }
+        }
+    </style>
+
+    <asp:ContentPlaceHolder ID="head" runat="server" />
+</head>
+<body>
+    <form id="form1" runat="server">
+        <!-- HEADER -->
+        <header class="navbar">
+            <div class="logo">LensLink</div>
+            <nav class="nav-center">
+                <ul>
+                    <li><a href="/User/Index.aspx" runat="server" id="lnkHome">Home</a></li>
+                    <li><a href="/User/Explore.aspx" runat="server" id="lnkExplore">Explore</a></li>
+                   
+                    <li><a href="/User/About.aspx" runat="server" id="lnkAbout">About</a></li>
+                </ul>
+            </nav>
+            <div class="nav-right">
+                <asp:PlaceHolder ID="phGuest" runat="server">
+                    <a href="/Login.aspx" class="login-btn">Login</a>
+                </asp:PlaceHolder>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server" />
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div class="footer-logo">LensLink</div>
+            <div class="footer-links">
+                <a href="#" onclick="openContact(); return false;">Contact Us</a>
+                <a href="#" onclick="openFAQ(); return false;">FAQ</a>
+            </div>
+        </footer>
+
+        <!-- CONTACT MODAL -->
+        <div id="contactModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeContact()">&times;</span>
+                <h2>Contact Us</h2>
+
+                <asp:Label ID="lblStatus" runat="server" Text="" ForeColor="Red"></asp:Label><br /><br />
+
+                <asp:Label AssociatedControlID="txtName" runat="server" Text="Name:" /><br />
+                <asp:TextBox ID="txtName" runat="server" CssClass="form-control" Width="100%" /><br />
+
+                <asp:Label AssociatedControlID="txtEmail" runat="server" Text="Email:" /><br />
+                <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" Width="100%" /><br />
+
+                <asp:Label AssociatedControlID="txtMessage" runat="server" Text="Message:" /><br />
+                <asp:TextBox ID="txtMessage" runat="server" TextMode="MultiLine" CssClass="form-control" Width="100%" Height="100px" /><br /><br />
+
+                <asp:Button ID="btnSend" runat="server" Text="Send" CssClass="btn" 
+                            OnClick="btnSend_Click"
+                            Style="padding:10px 20px; background:#ff9800; border:none; color:#fff; border-radius:5px; cursor:pointer;" />
+            </div>
+        </div>
+
+        <!-- FAQ MODAL -->
+        <div id="faqModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeFAQ()">&times;</span>
+                <h2>Frequently Asked Questions</h2>
+
+                <div class="faq-container">
+                    <div class="faq-item">
+                        <button class="faq-question">How do I book a photographer?</button>
+                        <div class="faq-answer">
+                            <p>You can browse the Photographer page and send a booking request directly from their profile.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question">Do I need an account to explore photos?</button>
+                        <div class="faq-answer">
+                            <p>No, you can freely explore photos. However, booking a photographer requires you to log in.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question">How do I contact support?</button>
+                        <div class="faq-answer">
+                            <p>You can use the Contact Us form in the footer or email us directly at support@lenslink.com.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function openContact() {
+                document.getElementById("contactModal").style.display = "block";
+            }
+            function closeContact() {
+                document.getElementById("contactModal").style.display = "none";
+            }
+
+            function openFAQ() {
+                document.getElementById("faqModal").style.display = "block";
+            }
+            function closeFAQ() {
+                document.getElementById("faqModal").style.display = "none";
+            }
+
+            window.onclick = function (event) {
+                if (event.target.classList.contains("modal")) {
+                    event.target.style.display = "none";
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                const questions = document.querySelectorAll(".faq-question");
+                questions.forEach(btn => {
+                    btn.addEventListener("click", function () {
+                        const item = this.parentElement;
+                        item.classList.toggle("active");
+                    });
+                });
+
+                // Prevent default behavior for footer links to avoid page jumping
+                document.querySelectorAll('.footer-links a').forEach(link => {
+                    link.addEventListener('click', function (e) {
+                        e.preventDefault();
+                    });
+                });
+            });
+        </script>
+
+        <asp:ContentPlaceHolder ID="ContentPlaceHolder2" runat="server" />
+    </form>
+</body>
+</html>

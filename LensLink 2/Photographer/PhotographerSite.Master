@@ -1,0 +1,685 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="PhotographerSite.master.cs" Inherits="LensLink_2.Photographer.PhotographerSite" %>
+
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <title>LensLink - Photographer Portal</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 260px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            z-index: 1000;
+            overflow-y: auto;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.15);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-brand:hover {
+            color: #f39c12;
+            text-decoration: none;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+
+        .sidebar-nav .nav-item {
+            margin-bottom: 5px;
+            position: relative;
+        }
+
+        .sidebar-nav .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #ffffff;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            position: relative;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            background-color: rgba(243, 156, 18, 0.1);
+            border-left-color: #f39c12;
+            color: #f39c12;
+            transform: translateX(2px);
+        }
+
+        .sidebar-nav .nav-link.active {
+            background-color: rgba(243, 156, 18, 0.2);
+            border-left-color: #f39c12;
+            color: #f39c12;
+        }
+
+        .sidebar-nav .nav-link i {
+            width: 22px;
+            margin-right: 12px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .notification-badge {
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            margin-left: auto;
+            margin-right: 10px;
+            min-width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Status Section - IMPROVED */
+        .status-section {
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-label {
+            font-size: 0.85rem;
+            color: #bdc3c7;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .status-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dropdown {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            flex: 1;
+            min-width: 100px;
+            transition: all 0.3s ease;
+        }
+
+        .status-dropdown:focus {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-color: #f39c12;
+            box-shadow: 0 0 0 2px rgba(243, 156, 18, 0.2);
+            outline: none;
+        }
+
+        .status-dropdown option {
+            background-color: #34495e;
+            color: white;
+            padding: 5px;
+        }
+
+        /* IMPROVED Status Display Styles */
+        .photographer-status {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            text-align: center;
+            min-width: 70px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .status-available {
+            background-color: #27ae60 !important;
+            color: white !important;
+            border-color: #219a52 !important;
+            box-shadow: 0 2px 4px rgba(39, 174, 96, 0.3);
+        }
+
+        .status-busy {
+            background-color: #f39c12 !important;
+            color: white !important;
+            border-color: #e67e22 !important;
+            box-shadow: 0 2px 4px rgba(243, 156, 18, 0.3);
+        }
+
+        .status-offline {
+            background-color: #95a5a6 !important;
+            color: white !important;
+            border-color: #7f8c8d !important;
+            box-shadow: 0 2px 4px rgba(149, 165, 166, 0.3);
+        }
+
+        /* User Profile Section in Sidebar */
+        .sidebar-user {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-user .dropdown {
+            width: 100%;
+        }
+
+        .sidebar-user .dropdown-toggle {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+
+        .sidebar-user .dropdown-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 12px;
+            font-size: 0.9rem;
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-avatar .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            margin: 0;
+            width: 16px;
+            height: 16px;
+            font-size: 0.7rem;
+            line-height: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .user-rating {
+            font-size: 0.8rem;
+            color: #f39c12;
+            display: flex;
+            align-items: center;
+        }
+
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-radius: 8px;
+            margin-left: 10px;
+            min-width: 220px;
+        }
+
+        /* Main Content Area */
+        .main-wrapper {
+            margin-left: 260px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 25px 0;
+            margin-top: auto;
+            text-align: center; /* Center the footer content */
+            width: 100%;
+        }
+
+        .footer-links a {
+            color: #bdc3c7;
+            text-decoration: none;
+            margin: 0 10px;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: #f39c12;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .mobile-header {
+                display: block;
+                background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+                color: white;
+                padding: 15px 20px;
+                position: sticky;
+                top: 0;
+                z-index: 999;
+            }
+
+            .mobile-toggle {
+                background: none;
+                border: none;
+                color: white;
+                font-size: 1.2rem;
+                cursor: pointer;
+            }
+        }
+
+        .mobile-header {
+            display: none;
+        }
+
+        /* Overlay for mobile */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-overlay.show {
+                display: block;
+            }
+        }
+
+        /* ADDED: Status update animation */
+        .status-updating {
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+
+        .status-success {
+            animation: statusPulse 0.6s ease-in-out;
+        }
+
+        @keyframes statusPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePartialRendering="true" />
+        
+        <!-- Mobile Header (visible only on mobile) -->
+        <div class="mobile-header d-md-none">
+            <button class="mobile-toggle" type="button" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <span class="ms-3">LensLink - Photographer Portal</span>
+        </div>
+
+        <!-- Sidebar Overlay for Mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- Vertical Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <!-- Sidebar Header -->
+            <div class="sidebar-header">
+                <a href="~/Photographer/Dashboard.aspx" runat="server" class="sidebar-brand">
+                    <i class="fas fa-camera-retro"></i> 
+                    <span>LensLink</span>
+                </a>
+            </div>
+
+            <!-- Navigation Links -->
+            <!-- Navigation Links -->
+            <ul class="sidebar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Photographer/Dashboard.aspx" runat="server">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Photographer/ViewJobs.aspx" runat="server">
+                        <i class="fas fa-briefcase"></i>
+                        <span>View Jobs</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Photographer/BookingRequests.aspx" runat="server">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Booking Requests</span>
+                        <asp:Label ID="lblBookingCount" runat="server" CssClass="notification-badge" Visible="false"></asp:Label>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Photographer/MyBookings.aspx" runat="server">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>My Bookings</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Photographer/Portfolio.aspx" runat="server">
+                        <i class="fas fa-images"></i>
+                        <span>Portfolio</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Photographer/Messages.aspx" runat="server">
+                        <i class="fas fa-envelope"></i>
+                        <span>Messages</span>
+                        <asp:Label ID="lblMessageCount" runat="server" CssClass="notification-badge" Visible="false"></asp:Label>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="~/Photographer/Analytics.aspx" runat="server">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Availability Status Section - IMPROVED -->
+            <div class="status-section">
+                <div class="status-label">Status</div>
+                <div class="status-controls">
+                    <asp:UpdatePanel ID="updatePanelStatus" runat="server" UpdateMode="Conditional">
+                        <ContentTemplate>
+                            <asp:DropDownList ID="ddlAvailabilityStatus" runat="server" CssClass="status-dropdown"
+                                AutoPostBack="true" OnSelectedIndexChanged="ddlAvailabilityStatus_SelectedIndexChanged"
+                                ClientIDMode="Static">
+                                <asp:ListItem Value="Available" Text="Available" />
+                                <asp:ListItem Value="Busy" Text="Busy" />
+                                <asp:ListItem Value="Offline" Text="Offline" />
+                            </asp:DropDownList>
+                            <asp:Label ID="lblAvailability" runat="server" CssClass="photographer-status status-available" 
+                                Text="Available" ClientIDMode="Static"></asp:Label>
+                        </ContentTemplate>
+                        <Triggers>
+                            <asp:AsyncPostBackTrigger ControlID="ddlAvailabilityStatus" EventName="SelectedIndexChanged" />
+                        </Triggers>
+                    </asp:UpdatePanel>
+                </div>
+            </div>
+
+            <!-- User Profile Section -->
+            <div class="sidebar-user">
+                <div class="dropdown">
+                    <button class="dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="user-avatar">
+                            <asp:Label ID="lblUserInitials" runat="server" Text="P"></asp:Label>
+                            <asp:Label ID="lblNotificationCount" runat="server" CssClass="notification-badge" Visible="false"></asp:Label>
+                        </div>
+                        <div class="user-info">
+                            <div class="user-name">
+                                <asp:Label ID="lblUserName" runat="server" Text="Photographer"></asp:Label>
+                            </div>
+                            <div>
+                                <asp:Label ID="lblRating" runat="server" Text="4.5"></asp:Label>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-up ms-auto"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="~/Photographer/Settings.aspx" runat="server"><i class="fas fa-cog me-2"></i> Settings</a></li>
+                        <li><a class="dropdown-item" href="~/Support.aspx" runat="server"><i class="fas fa-question-circle me-2"></i> Help & Support</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <asp:LinkButton ID="btnLogout" runat="server" CssClass="dropdown-item" OnClick="btnLogout_Click">
+                                <i class="fas fa-sign-out-alt me-2"></i> Logout
+                            </asp:LinkButton>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper">
+            <!-- Main Content -->
+            <div class="main-content">
+                <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server" />
+            </div>
+
+            <!-- Footer - Updated to be centered and at the bottom -->
+            <footer class="footer">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-md-12 text-center">
+                            <p class="mb-1">&copy; <%=DateTime.Now.Year%> LensLink. All rights reserved.</p>
+                            <small class="text-muted">Professional Photography Platform</small>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+        
+        <!-- Hidden fields to pass server data to JavaScript -->
+        <asp:HiddenField ID="hdnDropdownClientID" runat="server" />
+        <asp:HiddenField ID="hdnLabelClientID" runat="server" />
+    </form>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+    <script type="text/javascript">
+        // Global variables for status management
+        var isUpdating = false;
+        var dropdownClientID = 'ddlAvailabilityStatus';
+        var labelClientID = 'lblAvailability';
+
+        console.log('Status JavaScript loaded');
+
+        function updateStatusDisplay(status) {
+            console.log('Updating status display to: ' + status);
+
+            var label = document.getElementById(labelClientID);
+
+            if (label) {
+                // Update text
+                label.textContent = status;
+
+                // Reset classes
+                label.className = 'photographer-status';
+
+                // Add status-specific class
+                switch (status.toLowerCase()) {
+                    case 'available':
+                        label.className += ' status-available';
+                        break;
+                    case 'busy':
+                        label.className += ' status-busy';
+                        break;
+                    case 'offline':
+                        label.className += ' status-offline';
+                        break;
+                    default:
+                        label.className += ' status-available';
+                        break;
+                }
+
+                console.log('Label updated - Text: ' + label.textContent + ', Class: ' + label.className);
+
+                // Add visual feedback
+                label.style.transition = 'all 0.3s ease';
+                label.style.transform = 'scale(1.05)';
+                label.style.boxShadow = '0 0 10px rgba(243, 156, 18, 0.5)';
+
+                setTimeout(function () {
+                    label.style.transform = 'scale(1)';
+                    label.style.boxShadow = 'none';
+                }, 300);
+            }
+        }
+
+        // Page load event
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('DOM loaded - Setting up status dropdown');
+
+            var dropdown = document.getElementById(dropdownClientID);
+
+            if (dropdown) {
+                console.log('Dropdown found, current value: ' + dropdown.value);
+
+                // Remove any existing change event listeners
+                dropdown.onchange = null;
+
+                // Add our change handler that works with ASP.NET postback
+                dropdown.addEventListener('change', function (e) {
+                    if (isUpdating) {
+                        console.log('Update already in progress, ignoring');
+                        return;
+                    }
+
+                    isUpdating = true;
+                    var selectedValue = this.value;
+                    console.log('Dropdown changed to: ' + selectedValue);
+
+                    // Immediately update the display for better UX
+                    updateStatusDisplay(selectedValue);
+
+                    // Let ASP.NET handle the server-side update
+                    // The server will call our update function via RegisterStartupScript
+
+                    // Reset the updating flag after a short delay
+                    setTimeout(function () {
+                        isUpdating = false;
+                    }, 1000);
+                });
+
+                console.log('Change event listener attached');
+
+                // Initialize display with current dropdown value
+                updateStatusDisplay(dropdown.value);
+            } else {
+                console.error('Dropdown not found with ID: ' + dropdownClientID);
+            }
+        });
+
+        // Function called by server-side code after successful update
+        window.statusUpdateComplete = function (newStatus) {
+            console.log('Server update completed for status: ' + newStatus);
+
+            setTimeout(function () {
+                var dropdown = document.getElementById(dropdownClientID);
+                var label = document.getElementById(labelClientID);
+
+                if (dropdown && dropdown.value !== newStatus) {
+                    dropdown.value = newStatus;
+                    console.log('Corrected dropdown value to: ' + newStatus);
+                }
+
+                if (label && label.textContent !== newStatus) {
+                    updateStatusDisplay(newStatus);
+                    console.log('Corrected label display to: ' + newStatus);
+                }
+
+                isUpdating = false;
+            }, 100);
+        };
+
+        // Sidebar toggle functions (keep existing)
+        function toggleSidebar() {
+            var sidebar = document.getElementById('sidebar');
+            var overlay = document.getElementById('sidebarOverlay');
+            if (sidebar && overlay) {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+            }
+        }
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 768) {
+                var sidebar = document.getElementById('sidebar');
+                var overlay = document.getElementById('sidebarOverlay');
+                if (sidebar && overlay) {
+                    sidebar.classList.remove('show');
+                    overlay.classList.remove('show');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

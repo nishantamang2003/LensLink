@@ -1,0 +1,226 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="AdminSite.master.cs" Inherits="LensLink_2.Admin.AdminSite" %>
+
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <title>LensLink Admin Panel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+
+        /* Sidebar */
+        .nav {
+            background-color: #34495e;
+            width: 220px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            color: white;
+        }
+
+        .nav .panel-title {
+            font-size: 18px;
+            font-weight: bold;
+            padding: 20px;
+            background-color: #2c3e50;
+            text-align: center;
+            border-bottom: 1px solid #222;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 15px 20px;
+            display: block;
+        }
+
+        .nav a:hover {
+            background-color: #2c3e50;
+        }
+
+        /* Header */
+        .header {
+            background-color: #ffffff;
+            color: #2c3e50;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-left: 220px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header .title {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .admin-info:hover {
+            background-color: #ecf0f1;
+        }
+
+        .admin-info img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        /* Dropdown Styles */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #ffffff;
+            min-width: 140px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            z-index: 1000;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+            margin-top: 2px;
+        }
+
+        .dropdown-content.show {
+            display: block;
+        }
+
+        .dropdown-content a {
+            color: #2c3e50;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            transition: background-color 0.2s;
+            border-radius: 4px;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Main content */
+        .content {
+            margin-left: 220px;
+            padding: 20px;
+            min-height: 500px;
+        }
+
+        .footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            margin-left: 220px;
+        }
+
+        /* Arrow indicator for dropdown */
+        .dropdown-arrow {
+            margin-left: 8px;
+            transition: transform 0.2s;
+            font-size: 12px;
+        }
+
+        .admin-info.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+    </style>
+    <asp:ContentPlaceHolder ID="head" runat="server" />
+</head>
+<body>
+    <form id="form1" runat="server">
+
+        <!-- Sidebar -->
+        <div class="nav">
+            <div class="panel-title">LensLink</div>
+            <a href="Dashboard.aspx">Dashboard</a>
+            <a href="Photographers.aspx">Photographers</a>
+            <a href="Bookings.aspx">Bookings</a>
+            <a href="Clients.aspx">Clients</a>
+            
+        </div>
+
+        <!-- Top Header -->
+        <div class="header">
+            <div class="title">Admin</div>
+            <div class="admin-info" onclick="toggleDropdown()">
+                <img src="~/Assets/Images/admin-icon.png" alt="Admin Icon" />
+                <span><%= GetAdminName() %></span>
+                <span class="dropdown-arrow">▼</span>
+
+                <div id="adminDropdown" class="dropdown-content">
+                    <asp:LinkButton ID="btnLogout" runat="server" OnClick="Logout_Click" OnClientClick="return confirm('Are you sure you want to logout?');">Logout</asp:LinkButton>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Content -->
+        <div class="content">
+            <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server" />
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            &copy; <%= DateTime.Now.Year %> LensLink. All rights reserved.
+        </div>
+
+        <!-- JS for Dropdown -->
+        <script>
+            function toggleDropdown() {
+                var dropdown = document.getElementById('adminDropdown');
+                var adminInfo = document.querySelector('.admin-info');
+
+                if (dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                    adminInfo.classList.remove('active');
+                } else {
+                    dropdown.classList.add('show');
+                    adminInfo.classList.add('active');
+                }
+            }
+
+            // Close dropdown when clicking outside
+            window.onclick = function (event) {
+                if (!event.target.closest('.admin-info')) {
+                    var dropdown = document.getElementById('adminDropdown');
+                    var adminInfo = document.querySelector('.admin-info');
+                    if (dropdown && dropdown.classList.contains('show')) {
+                        dropdown.classList.remove('show');
+                        adminInfo.classList.remove('active');
+                    }
+                }
+            }
+
+            // Close dropdown on escape key
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    var dropdown = document.getElementById('adminDropdown');
+                    var adminInfo = document.querySelector('.admin-info');
+                    if (dropdown && dropdown.classList.contains('show')) {
+                        dropdown.classList.remove('show');
+                        adminInfo.classList.remove('active');
+                    }
+                }
+            });
+        </script>
+    </form>
+</body>
+</html>
